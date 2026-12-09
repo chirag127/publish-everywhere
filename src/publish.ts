@@ -21,6 +21,7 @@ import { LinkedInAdapter } from "./adapters/linkedin.js";
 import { LiveJournalAdapter } from "./adapters/livejournal.js";
 import { MastodonAdapter } from "./adapters/mastodon.js";
 import { MediumAdapter } from "./adapters/medium.js";
+import { MicroblogAdapter } from "./adapters/microblog.js";
 import { NeocitiesAdapter } from "./adapters/neocities.js";
 import { NotionAdapter } from "./adapters/notion.js";
 import { PastebinAdapter } from "./adapters/pastebin.js";
@@ -39,6 +40,7 @@ import { VKAdapter } from "./adapters/vk.js";
 import { WeiboAdapter } from "./adapters/weibo.js";
 import { WixAdapter } from "./adapters/wix.js";
 import { WordPressAdapter } from "./adapters/wordpress.js";
+import { WriteasAdapter } from "./adapters/writeas.js";
 import { getAstroBlogPosts } from "./sources/astro-blogs.js";
 import type { Adapter, Post, PublishResult } from "./types.js";
 import { calculateHash } from "./utils/hash.js";
@@ -55,6 +57,9 @@ const ADAPTERS: Adapter[] = [
   new TumblrAdapter(),
   new WixAdapter(),
   new TelegraphAdapter(),
+  // Merged from ContentSync-MultiPlatform-Content-Syndication-Web-App (2026-12-09)
+  new WriteasAdapter(),
+  new MicroblogAdapter(),
   new MastodonAdapter(),
   new NotionAdapter(),
   new StrapiAdapter(),

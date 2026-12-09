@@ -44,7 +44,7 @@ flowchart TB
 ## Features
 
 - **Single-source Markdown** in `content/posts/` is the one source of truth.
-- **Fan-out publish** to 30+ platform adapters (`src/adapters/`): Dev.to, Hashnode, Medium, Blogger, WordPress, Notion, Reddit, Bluesky, Mastodon, Threads, Twitter/X, LinkedIn, Telegram, Discord, GitLab, Bitbucket, Codeberg, Gist, Telegraph, Tumblr, VK, Weibo, Plurk, Pixnet, LiveJournal, Neocities, Wix, Strapi, EdgeOne, Pastebin, Showwcase, and more.
+- **Fan-out publish** to 30+ platform adapters (`src/adapters/`): Dev.to, Hashnode, Medium, Blogger, WordPress, Notion, Reddit, Bluesky, Mastodon, Threads, Twitter/X, LinkedIn, Telegram, Discord, GitLab, Bitbucket, Codeberg, Gist, Telegraph, Write.as, Micro.blog, Tumblr, VK, Weibo, Plurk, Pixnet, LiveJournal, Neocities, Wix, Strapi, EdgeOne, Pastebin, Showwcase, and more.
 - **Idempotent** — a per-post state map (`.postmap.json`) prevents duplicate posts across runs.
 - **Resilient** — retry with backoff (`src/utils/retry.ts`) on network/API failure; one failing platform doesn't stop the rest.
 - **Credential-gated** — only platforms whose credentials are present in `.env` are targeted; the rest are skipped.

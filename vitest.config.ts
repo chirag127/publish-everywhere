@@ -39,6 +39,8 @@ export default defineConfig({
         "src/adapters/hashnode.ts",
         "src/adapters/medium.ts",
         "src/adapters/blogger.ts",
+        "src/adapters/writeas.ts",
+        "src/adapters/microblog.ts",
       ],
       exclude: ["src/**/*.test.ts", "src/declarations.d.ts"],
     },

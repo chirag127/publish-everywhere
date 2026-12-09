@@ -36,6 +36,8 @@ const envVars = [
   "WIX_API_KEY",
   "WIX_SITE_ID",
   "TELEGRAPH_ACCESS_TOKEN",
+  "WRITEAS_API_TOKEN",
+  "MICROBLOG_TOKEN",
   "MASTODON_INSTANCE_URL",
   "MASTODON_ACCESS_TOKEN",
   "NOTION_TOKEN",
@@ -101,6 +103,14 @@ const adapterConfigs = [
   {
     name: "Telegraph",
     required: ["TELEGRAPH_ACCESS_TOKEN"],
+  },
+  {
+    name: "Write.as",
+    required: ["WRITEAS_API_TOKEN"],
+  },
+  {
+    name: "Micro.blog",
+    required: ["MICROBLOG_TOKEN"],
   },
   {
     name: "Mastodon",
