@@ -1,6 +1,6 @@
-# Contributing to OmniDistribute-Content-Publishing-Automation-Engine
+# Contributing to publish-everywhere
 
-We welcome contributions to `OmniDistribute-Content-Publishing-Automation-Engine`! This project adheres to the **Apex Technical Authority** standards, emphasizing Zero-Defect, High-Velocity, and Future-Proof development.
+We welcome contributions to `publish-everywhere`! This project adheres to the **Apex Technical Authority** standards, emphasizing Zero-Defect, High-Velocity, and Future-Proof development.
 
 ## 1. Our Guiding Principles
 
@@ -27,9 +27,9 @@ We welcome contributions to `OmniDistribute-Content-Publishing-Automation-Engine
 
 #### 2.3.1. Development Environment Setup
 
-1.  **Fork the repository:** `https://github.com/chirag127/OmniDistribute-Content-Publishing-Automation-Engine/fork`
-2.  **Clone your fork:** `git clone https://github.com/chirag127/OmniDistribute-Content-Publishing-Automation-Engine.git`
-3.  **Navigate to the project directory:** `cd OmniDistribute-Content-Publishing-Automation-Engine`
+1.  **Fork the repository:** `https://github.com/chirag127/publish-everywhere/fork`
+2.  **Clone your fork:** `git clone https://github.com/chirag127/publish-everywhere.git`
+3.  **Navigate to the project directory:** `cd publish-everywhere`
 4.  **Install dependencies:**
     bash
     uv venv .venv
@@ -72,7 +72,7 @@ We welcome contributions to `OmniDistribute-Content-Publishing-Automation-Engine
 
 #### 2.3.5. Pull Requests (PRs)
 
-*   Open a Pull Request from your feature branch to the `main` branch of the `chirag127/OmniDistribute-Content-Publishing-Automation-Engine` repository.
+*   Open a Pull Request from your feature branch to the `main` branch of the `chirag127/publish-everywhere` repository.
 *   Provide a clear and descriptive title and summary for your PR.
 *   Reference any related issues.
 *   Ensure your PR includes all necessary changes, tests, and documentation updates.

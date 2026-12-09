@@ -1,4 +1,4 @@
-name: OmniDistribute CI
+name: publish-everywhere CI
 
 on: [push, pull_request]
 

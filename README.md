@@ -1,23 +1,23 @@
-# OmniDistribute
+# publish-everywhere
 
 > Write a Markdown article once; publish it to 30+ platforms and generate a fast static blog from the same source.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/chirag127/OmniDistribute?style=flat-square&logo=github)](https://github.com/chirag127/OmniDistribute/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/chirag127/OmniDistribute?style=flat-square)](https://github.com/chirag127/OmniDistribute/commits)
-[![CI](https://img.shields.io/github/actions/workflow/status/chirag127/OmniDistribute/ci.yml?style=flat-square&label=CI)](https://github.com/chirag127/OmniDistribute/actions)
+[![GitHub stars](https://img.shields.io/github/stars/chirag127/publish-everywhere?style=flat-square&logo=github)](https://github.com/chirag127/publish-everywhere/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/chirag127/publish-everywhere?style=flat-square)](https://github.com/chirag127/publish-everywhere/commits)
+[![CI](https://img.shields.io/github/actions/workflow/status/chirag127/publish-everywhere/ci.yml?style=flat-square&label=CI)](https://github.com/chirag127/publish-everywhere/actions)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 
 ## What it is / why it exists
 
-Cross-posting a single article to Dev.to, Hashnode, Medium, Mastodon, Bluesky, Telegram, and dozens more is tedious and error-prone — you lose SEO credit, duplicate posts on re-runs, and give up when one API times out. OmniDistribute is a resilient, idempotent, multi-channel distribution engine: keep one Markdown source of truth, fan it out to 30+ platform adapters, set canonical URLs automatically, and never double-post. The same content also builds a fast static Hugo blog.
+Cross-posting a single article to Dev.to, Hashnode, Medium, Mastodon, Bluesky, Telegram, and dozens more is tedious and error-prone — you lose SEO credit, duplicate posts on re-runs, and give up when one API times out. publish-everywhere is a resilient, idempotent, multi-channel distribution engine: keep one Markdown source of truth, fan it out to 30+ platform adapters, set canonical URLs automatically, and never double-post. The same content also builds a fast static Hugo blog.
 
 ## Links
 
 - **Live site:** https://omnidistribute.oriz.in
 - **Landing page:** https://omnidistribute.oriz.in
-- **Repository:** https://github.com/chirag127/OmniDistribute
+- **Repository:** https://github.com/chirag127/publish-everywhere
 
 > ⭐ If this is useful, please star the repo — it helps others find it.
 
@@ -87,8 +87,8 @@ _Live at [omnidistribute.oriz.in](https://omnidistribute.oriz.in). Screenshot pl
 ## Quick start
 
 ```bash
-git clone https://github.com/chirag127/OmniDistribute.git
-cd OmniDistribute
+git clone https://github.com/chirag127/publish-everywhere.git
+cd publish-everywhere
 pnpm install
 cp .env.example .env   # fill in the platform API keys you want to target
 ```
@@ -148,7 +148,7 @@ Add `src/adapters/<name>.ts` implementing the adapter interface in `src/types.ts
 
 ## Part of the oriz family
 
-One of ~80 sites in the [oriz](https://blog.oriz.in) family. OmniDistribute is the engine that fans the oriz blog network out to the wider web. See the blog at [blog.oriz.in](https://blog.oriz.in).
+One of ~80 sites in the [oriz](https://blog.oriz.in) family. publish-everywhere is the engine that fans the oriz blog network out to the wider web. See the blog at [blog.oriz.in](https://blog.oriz.in).
 
 ## Cost
 

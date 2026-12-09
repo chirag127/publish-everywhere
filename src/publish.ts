@@ -114,7 +114,7 @@ async function main() {
   const sourceArg = args.find((a) => a.startsWith("--source="))?.split("=")[1];
   const source = sourceArg || process.env.SOURCE || "posts";
 
-  logger.info("Starting Omni-Publisher...", { dryRun, force, source });
+  logger.info("Starting publish-everywhere...", { dryRun, force, source });
 
   let posts: Post[];
   if (source === "astro-blogs") {

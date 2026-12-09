@@ -82,9 +82,9 @@
 *   **E2E/Integration Test:** `pytest tests/e2e/`
 
 ### 6. DEVELOPMENT ENVIRONMENT SETUP
-*   **Repository URL:** `https://github.com/chirag127/OmniDistribute-Content-Publishing-Automation-Engine`
-*   **Clone:** `git clone https://github.com/chirag127/OmniDistribute-Content-Publishing-Automation-Engine.git`
-*   **Navigate:** `cd OmniDistribute-Content-Publishing-Automation-Engine`
+*   **Repository URL:** `https://github.com/chirag127/publish-everywhere`
+*   **Clone:** `git clone https://github.com/chirag127/publish-everywhere.git`
+*   **Navigate:** `cd publish-everywhere`
 *   **Setup Environment:** `uv venv` and activate. Then run `uv pip sync` for development dependencies.
 
 ### 7. AI-DRIVEN DEVELOPMENT & DEPLOYMENT

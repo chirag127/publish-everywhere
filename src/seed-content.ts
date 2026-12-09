@@ -23,11 +23,11 @@ async function generateSeedContent() {
     } catch {
       logger.warn("Seed posts file not found. Creating dummy seed data.");
       const dummyPosts: SeedPost[] = Array.from({ length: 5 }).map((_, i) => ({
-        title: `Omni-Publisher Demo Post ${i + 1}`,
+        title: `publish-everywhere Demo Post ${i + 1}`,
         slug: `omni-publisher-demo-${i + 1}`,
-        description: `This is a demo post ${i + 1} for Omni-Publisher.`,
+        description: `This is a demo post ${i + 1} for publish-everywhere.`,
         tags: ["demo", "omni-publisher", "testing"],
-        content: `# Omni-Publisher Demo Post ${
+        content: `# publish-everywhere Demo Post ${
           i + 1
         }\n\nThis is the content of the demo post. It is generated automatically.\n\n## Section 1\n\nSome content here.\n\n## Section 2\n\nMore content here.`,
       }));
