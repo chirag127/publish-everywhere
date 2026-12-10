@@ -201,3 +201,8 @@ resources/
 .hugo_build.lock
 .vercel
 lint_report_final_v2.txt
+
+# Local agent state (never publish)
+.claude/agent-memory/
+.claude/memory/
+.claude/settings.local.json
