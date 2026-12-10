@@ -58,7 +58,7 @@ jobs:
 
             - name: Setup Pages
               id: pages
-              uses: actions/configure-pages@v5
+              uses: actions/configure-pages@v6
 
             - name: Build with Hugo
               env:
@@ -145,7 +145,7 @@ jobs:
                   path: ./public
 
             - name: Deploy to Vercel
-              uses: amondnet/vercel-action@v25
+              uses: amondnet/vercel-action@v42
               continue-on-error: true
               with:
                   vercel-token: ${{ secrets.VERCEL_TOKEN }}
@@ -169,14 +169,13 @@ jobs:
                   path: ./public
 
             - name: Deploy to Cloudflare Pages
-              uses: cloudflare/pages-action@v1
+              # cloudflare/pages-action no longer exists on GitHub; wrangler-action replaces it.
+              uses: cloudflare/wrangler-action@v4
               continue-on-error: true
               with:
                   apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-                  projectName: ${{ secrets.CLOUDFLARE_PROJECT_NAME }}
-                  directory: ./public
-                  gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+                  command: pages deploy ./public --project-name=${{ secrets.CLOUDFLARE_PROJECT_NAME }}
 
     deploy-firebase:
         runs-on: ubuntu-latest
@@ -262,6 +261,8 @@ jobs:
               # This job triggers a re-deployment of an existing App Platform app connected to the repo.
               # It requires the DOCTL_TOKEN (API Token) and DO_APP_ID.
               uses: digitalocean/action-doctl@v2
+              # Optional mirror: a missing or expired DOCTL_TOKEN must not fail the run.
+              continue-on-error: true
               with:
                   token: ${{ secrets.DOCTL_TOKEN }}
             - name: Create Deployment
@@ -272,106 +273,3 @@ jobs:
                   else
                     echo "DO_APP_ID not set, skipping DigitalOcean deployment trigger."
                   fi
-
-    deploy-fleek:
-        runs-on: ubuntu-latest
-        needs: build
-        if: github.ref == 'refs/heads/main'
-        steps:
-            - name: Download artifact
-              uses: actions/download-artifact@v4
-              with:
-                  name: public-site
-                  path: ./public
-
-            - name: Install Fleek CLI
-              run: npm install -g @fleek/cli
-
-            - name: Deploy to Fleek
-              env:
-                  FLEEK_TOKEN: ${{ secrets.FLEEK_TOKEN }}
-                  FLEEK_PROJECT_ID: ${{ secrets.FLEEK_PROJECT_ID }}
-              continue-on-error: true
-              run: |
-                  if [ -z "$FLEEK_TOKEN" ]; then
-                    echo "FLEEK_TOKEN not set, skipping Fleek deployment."
-                    exit 0
-                  fi
-
-                  # Install jq for JSON processing if not present (usually is on ubuntu-latest)
-                  # But fleek sites list outputs a table, not JSON.
-                  # We will try to match the site ID or Slug.
-
-                  echo "Listing sites to find target..."
-                  SITES_OUTPUT=$(fleek sites list)
-                  echo "$SITES_OUTPUT"
-
-                  # Clean up output to just the table rows (remove header/footer if any)
-                  # The table has headers: Name, Slug, ID
-
-                  # Strategy:
-                  # 1. Check if FLEEK_PROJECT_ID matches a Site ID in the list.
-                  # 2. If not, check if FLEEK_PROJECT_ID matches a Slug.
-                  # 3. If not, try to find a slug matching the repo name 'omni-publisher'.
-                  # 4. Fallback: Pick the first site in the list.
-
-                  TARGET_SLUG=""
-
-                  # Check if FLEEK_PROJECT_ID is a Site ID
-                  if echo "$SITES_OUTPUT" | grep -q "$FLEEK_PROJECT_ID"; then
-                      echo "Found site matching FLEEK_PROJECT_ID."
-                      # Extract slug from the line containing the ID
-                      # Line format: Name   Slug   ID
-                      # We assume ID is the last column or we can parse.
-                      # Let's try to extract the slug column.
-                      # Assuming Slug is the 2nd column? Table formatting can be tricky.
-                      # Let's use regex to find the line.
-                      TARGET_SLUG=$(echo "$SITES_OUTPUT" | grep "$FLEEK_PROJECT_ID" | awk '{print $2}')
-                  fi
-
-                  if [ -z "$TARGET_SLUG" ]; then
-                      echo "FLEEK_PROJECT_ID not found as Site ID. Checking if it is a slug..."
-                      if echo "$SITES_OUTPUT" | grep -q " $FLEEK_PROJECT_ID "; then
-                          TARGET_SLUG="$FLEEK_PROJECT_ID"
-                      fi
-                  fi
-
-                  if [ -z "$TARGET_SLUG" ]; then
-                      echo "Trying to find site by repo name 'omni-publisher'..."
-                      TARGET_SLUG=$(echo "$SITES_OUTPUT" | grep "omni-publisher" | head -n 1 | awk '{print $2}')
-                  fi
-
-                  if [ -z "$TARGET_SLUG" ]; then
-                      echo "Could not identify target site. Defaulting to first available site..."
-                      # Skip header line (Name Slug ID) and separator
-                      TARGET_SLUG=$(echo "$SITES_OUTPUT" | grep -v "Name" | grep -v "\-\-\-" | head -n 1 | awk '{print $2}')
-                  fi
-
-                  if [ -z "$TARGET_SLUG" ]; then
-                      echo "No sites found. Fleek will likely create a new one."
-                      # We can't generate fleek.json without a slug.
-                      # But maybe we can let it create one?
-                      # But the user wants to UPDATE.
-                      echo "Error: Could not resolve a site slug to update."
-                      exit 1
-                  fi
-
-                  echo "Deploying to site slug: $TARGET_SLUG"
-
-                  # Generate fleek.json
-                  cat <<EOF > fleek.json
-                  {
-                    "sites": [
-                      {
-                        "slug": "$TARGET_SLUG",
-                        "distDir": "public"
-                      }
-                    ]
-                  }
-                  EOF
-
-                  echo "Generated fleek.json:"
-                  cat fleek.json
-
-                  # Deploy
-                  fleek sites deploy

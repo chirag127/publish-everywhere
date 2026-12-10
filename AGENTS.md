@@ -3,7 +3,7 @@
 Write a Markdown article once, publish it to 30+ platforms, and build a static
 Hugo blog from the same source. TypeScript on Node 22+ with pnpm.
 
-Knowledge notes: [okf/index.md](okf/index.md) (architecture, commands).
+Knowledge notes: read [okf/index.md](okf/index.md) first (architecture, commands, decisions). Follow OKF v0.3; delete or modify notes in place instead of deprecating, and never maintain `log.md`.
 
 ## Layout
 

@@ -15,8 +15,7 @@ Cross-posting a single article to Dev.to, Hashnode, Medium, Mastodon, Bluesky, T
 
 ## Links
 
-- **Live site:** https://omnidistribute.oriz.in
-- **Landing page:** https://omnidistribute.oriz.in
+- **Live site:** https://publish-everywhere.oriz.in
 - **Repository:** https://github.com/chirag127/publish-everywhere
 
 > ⭐ If this is useful, please star the repo — it helps others find it.
@@ -38,7 +37,7 @@ flowchart TB
     AD --> X3[Telegram · Discord · Reddit]
     AD --> X4[GitLab · Codeberg · Gist · ...]
     P <--> S[(.postmap.json<br/>idempotent state)]
-    M --> H[Hugo build<br/>PaperMod theme] --> W[omnidistribute.oriz.in]
+    M --> H[Hugo build<br/>PaperMod theme] --> W[publish-everywhere.oriz.in]
 ```
 
 ## Features
@@ -82,7 +81,7 @@ hugo.yaml             Hugo config (baseURL, PaperMod, menus)
 
 ## Screenshots
 
-_Live at [omnidistribute.oriz.in](https://omnidistribute.oriz.in). Screenshot placeholder — add `docs/screenshot.png` and reference it here._
+_Live at [publish-everywhere.oriz.in](https://publish-everywhere.oriz.in). Screenshot placeholder — add `docs/screenshot.png` and reference it here._
 
 ## Quick start
 
@@ -126,14 +125,14 @@ Every platform is configured via environment variables documented in `.env.examp
 
 | Env var | Purpose |
 |---|---|
-| `DEVTO_API_KEY` | Dev.to publishing |
+| `DEV_TO_API_KEY` | Dev.to publishing |
 | `HASHNODE_TOKEN` | Hashnode publishing |
 | `MEDIUM_TOKEN` | Medium publishing |
 | `NOTION_TOKEN` | Notion publishing |
 | `GHOST_ADMIN_API_KEY` | Ghost publishing |
 | `BLUESKY_HANDLE` / `BLUESKY_APP_PASSWORD` | Bluesky auth |
-| `MASTODON_ACCESS_TOKEN` | Mastodon publishing |
-| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | Telegram publishing |
+| `MASTODON_TOKEN` | Mastodon publishing |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHANNEL_ID` | Telegram publishing |
 | `REDDIT_USERNAME` / `REDDIT_PASSWORD` / `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` | Reddit auth |
 | `GITLAB_TOKEN` / `BITBUCKET_APP_PASSWORD` / `CODEBERG_TOKEN` | Git host snippets |
 | `BLOG_NETWORK_ROOT` | Override Astro blog-network scan root |
@@ -152,7 +151,7 @@ One of ~80 sites in the [oriz](https://blog.oriz.in) family. publish-everywhere 
 
 ## Cost
 
-Hosting runs **$0 on the Cloudflare free tier**.
+Hosting runs **$0 on GitHub Pages**, with optional free mirrors in `hugo-deploy.yml`.
 
 ## Contributing
 

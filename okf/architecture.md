@@ -49,7 +49,15 @@ sources:
 - `publish-sync.yml`: runs `pnpm start` on pushes to posts or adapters and
   every 6 hours, then commits `.postmap.json`.
 - `deploy-site.yml` and `hugo-deploy.yml`: build the Hugo site (PaperMod theme,
-  `baseURL` `https://omnidistribute.oriz.in/`) and deploy to GitHub Pages.
+  `baseURL` `https://publish-everywhere.oriz.in/`) and deploy to GitHub Pages.
+  The domain moved from `omnidistribute.oriz.in` on 2026-12-10. The DNS
+  record is a DNS-only CNAME `publish-everywhere` to `chirag127.github.io` in
+  the Cloudflare `oriz.in` zone.
+- `hugo-deploy.yml` also pushes optional mirrors (Netlify, Vercel, Cloudflare
+  Pages through `cloudflare/wrangler-action`, Firebase, Azure, Render, Surge,
+  DigitalOcean). Each mirror uses `continue-on-error`, so a missing secret does
+  not fail the run. The Fleek job was removed because `@fleek/cli` is gone
+  from npm.
 - `verify-links.yml`, `issue-to-post.yml`, `megalinter.yml`: link checks,
   issue-to-post conversion and MegaLinter.
 
