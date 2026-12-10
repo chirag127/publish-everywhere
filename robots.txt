@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Sitemaps
-Sitemap: https://chirag127.github.io/publish-everywhere-Content-Ecosystem/sitemap.xml
+Sitemap: https://publish-everywhere.oriz.in/sitemap.xml
