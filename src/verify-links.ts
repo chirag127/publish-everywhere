@@ -8,12 +8,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import axios from "axios";
-
-interface PostMap {
-  [postSlug: string]: {
-    [platform: string]: string;
-  };
-}
+import type { PostMap } from "./types.js";
 
 interface LinkCheckResult {
   url: string;
@@ -56,15 +51,26 @@ import { retry } from "./utils/retry.js";
 
 // ...
 
-async function checkUrl(url: string): Promise<LinkCheckResult> {
-  if (!url || url.trim() === "") {
+async function checkUrl(url: unknown): Promise<LinkCheckResult> {
+  if (url == null || (typeof url === "string" && url.trim() === "")) {
     return {
-      url: url || "",
+      url: typeof url === "string" ? url : "",
       status: "empty",
     };
   }
+  if (typeof url !== "string") {
+    return { url: "", status: "error", error: "URL must be a string" };
+  }
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return { url, status: "error", error: "URL must use HTTP or HTTPS" };
+    }
+  } catch {
+    return { url, status: "error", error: "Invalid URL" };
+  }
 
-  return retry(
+  return retry<LinkCheckResult>(
     async () => {
       try {
         // Use HEAD request first for efficiency
@@ -163,7 +169,15 @@ async function checkUrl(url: string): Promise<LinkCheckResult> {
       minTimeout: 1000,
       onRetry: (_err, _attempt) => {},
     },
-  );
+  ).catch((error: unknown): LinkCheckResult => {
+    const statusCode = axios.isAxiosError(error) ? error.response?.status : undefined;
+    return {
+      url,
+      status: "error",
+      statusCode,
+      error: statusCode === undefined ? "Request failed after retries" : `HTTP ${statusCode}`,
+    };
+  });
 }
 
 /**
@@ -182,7 +196,12 @@ async function verifyLinks(): Promise<VerificationReport> {
   const posts = Object.entries(postmap);
 
   for (const [postSlug, platforms] of posts) {
-    for (const [platform, url] of Object.entries(platforms)) {
+    for (const [platform, entry] of Object.entries(platforms)) {
+      // State stores PostState objects; legacy files may still contain URL strings.
+      const url =
+        typeof entry === "object" && entry !== null && !Array.isArray(entry)
+          ? entry.url
+          : entry;
       const result = await checkUrl(url);
       results.push({
         postSlug,
@@ -314,10 +333,7 @@ async function main() {
     fs.writeFileSync(mdPath, markdown);
 
     // Exit with error code if issues found
-    if (report.brokenLinks > 0 || report.emptyLinks > 0) {
-      process.exit(1);
-    }
-    process.exit(0);
+    process.exit(report.brokenLinks > 0 || report.emptyLinks > 0 || report.errorLinks > 0 ? 1 : 0);
   } catch (_error) {
     process.exit(1);
   }

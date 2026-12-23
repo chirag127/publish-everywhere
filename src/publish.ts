@@ -252,6 +252,10 @@ async function main() {
       if (!force && currentState) {
         // Check for updates
         if (currentState.contentHash !== contentHash && adapter.update && currentState.postId) {
+          if (dryRun) {
+            logger.info(`[Dry run] Would update post ${post.slug} on ${adapter.name}`);
+            return { platform: adapter.name, success: true, skipped: true } as PublishResult;
+          }
           logger.info(`Updating post ${post.slug} on ${adapter.name}...`);
           try {
             const result = await adapter.update?.(post, currentState.postId);
@@ -289,6 +293,10 @@ async function main() {
       }
 
       // Publish New
+      if (dryRun) {
+        logger.info(`[Dry run] Would publish post ${post.slug} on ${adapter.name}`);
+        return { platform: adapter.name, success: true, skipped: true } as PublishResult;
+      }
       try {
         const result = await adapter.publish(post);
 
