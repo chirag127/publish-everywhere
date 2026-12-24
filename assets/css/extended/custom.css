@@ -1,10 +1,152 @@
-/* Custom CSS for PaperMod theme extension */
-
-/* Add your custom styles here */
-
-/* Example: Custom color scheme (uncomment to use)
-:root {
-    --primary: #007bff;
-    --secondary: #6c757d;
+/* PaperMod layout uses the canonical Oriz tokens in either theme. */
+:root,
+:root[data-theme="dark"],
+.dark {
+  --theme: var(--background);
+  --entry: var(--card);
+  --tertiary: var(--muted);
+  --content: var(--foreground);
+  --code-block-bg: var(--muted);
+  --code-bg: var(--muted);
 }
-*/
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.post-entry,
+.first-entry,
+.toc,
+.post-content pre,
+#searchbox input {
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.post-entry {
+  border-radius: var(--radius-xl);
+}
+
+.entry-content,
+.entry-footer,
+.post-meta,
+.post-description,
+.breadcrumbs,
+.footer,
+.archive-count,
+.terms-tags li sup {
+  color: var(--muted-foreground);
+}
+.header,
+.nav {
+  position: static;
+}
+
+.nav {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  height: auto;
+  line-height: 1.5;
+  padding-block: 0.75rem;
+}
+
+.nav > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nav ul {
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  white-space: normal;
+}
+
+.nav li + li {
+  margin-inline-start: 0;
+}
+
+.nav :where(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+  text-underline-offset: 0.2em;
+  touch-action: manipulation;
+}
+
+.nav :where(a, button):hover {
+  text-decoration: underline;
+}
+
+.main,
+.post-entry,
+.entry-content,
+.entry-footer {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.main :where(h1, h2, h3, h4) {
+  line-height: 1.3;
+  text-wrap: balance;
+  scroll-margin-block-start: 1.5rem;
+}
+
+.entry-header h2 {
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.5rem);
+}
+
+.post-content {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.post-content pre {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.main :where(a) {
+  text-underline-offset: 0.2em;
+}
+
+.nav :focus-visible,
+.main :focus-visible,
+.footer :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-width: 40rem) {
+  .nav {
+    align-items: stretch;
+  }
+
+  .nav ul {
+    flex-basis: 100%;
+  }
+
+  .main {
+    padding-inline-start: max(1rem, env(safe-area-inset-left));
+    padding-inline-end: max(1rem, env(safe-area-inset-right));
+  }
+}
+
+@media (forced-colors: active) {
+  .nav :focus-visible,
+  .main :focus-visible,
+  .footer :focus-visible {
+    outline-color: Highlight;
+  }
+}

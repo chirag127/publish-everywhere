@@ -11,6 +11,8 @@ vi.mock("node:fs/promises", () => ({
     readFile: vi.fn(),
     writeFile: vi.fn(),
     copyFile: vi.fn(),
+    rename: vi.fn(),
+    unlink: vi.fn(),
   },
 }));
 
@@ -21,7 +23,7 @@ import { getPostState, isPublished, loadState, saveState, updatePostState } from
 const mockedFs = vi.mocked(fs);
 
 afterEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
 });
 
 describe("updatePostState", () => {
@@ -108,23 +110,65 @@ describe("loadState", () => {
     expect(state.slug.devto.lastUpdated).toBeDefined();
   });
 
-  it("backs up and returns empty on a corrupted file", async () => {
+  it("backs up and rejects corrupted state instead of allowing duplicate publishing", async () => {
     mockedFs.readFile.mockResolvedValueOnce("{ not valid json" as never);
     mockedFs.copyFile.mockResolvedValueOnce(undefined as never);
-    const state = await loadState();
-    expect(state).toEqual({});
+    await expect(loadState()).rejects.toBeInstanceOf(SyntaxError);
     expect(mockedFs.copyFile).toHaveBeenCalled();
+  });
+
+  it("rejects unreadable state instead of treating it as a first run", async () => {
+    const error = Object.assign(new Error("Access denied"), { code: "EACCES" });
+    mockedFs.readFile.mockRejectedValueOnce(error);
+    await expect(loadState()).rejects.toBe(error);
   });
 });
 
 describe("saveState", () => {
-  it("writes pretty-printed JSON to the state file", async () => {
-    mockedFs.writeFile.mockResolvedValueOnce(undefined as never);
+  it("replaces the state only after writing the complete JSON", async () => {
+    const files = new Map([[".postmap.json", "old state"]]);
+    mockedFs.writeFile.mockImplementation(async (file, content) => {
+      files.set(String(file), String(content));
+      expect(files.get(".postmap.json")).toBe("old state");
+    });
+    mockedFs.rename.mockImplementation(async (source, destination) => {
+      files.set(String(destination), files.get(String(source))!);
+      files.delete(String(source));
+    });
+    mockedFs.unlink.mockImplementation(async (file) => {
+      files.delete(String(file));
+    });
     const state: PostMap = { s: { devto: { url: "u" } } };
     await saveState(state);
-    expect(mockedFs.writeFile).toHaveBeenCalledWith(
-      ".postmap.json",
-      JSON.stringify(state, null, 2),
-    );
+    expect(files).toEqual(new Map([[".postmap.json", JSON.stringify(state, null, 2)]]));
+  });
+
+  it("preserves committed state and rejects an interrupted write", async () => {
+    const files = new Map([[".postmap.json", "old state"]]);
+    const error = Object.assign(new Error("Disk full"), { code: "ENOSPC" });
+    mockedFs.writeFile.mockImplementation(async (file) => {
+      files.set(String(file), "{ partial");
+      throw error;
+    });
+    mockedFs.unlink.mockImplementation(async (file) => {
+      files.delete(String(file));
+    });
+    await expect(saveState({})).rejects.toBe(error);
+    expect(files).toEqual(new Map([[".postmap.json", "old state"]]));
+    expect(mockedFs.rename).not.toHaveBeenCalled();
+  });
+
+  it("preserves committed state and rejects a failed replacement", async () => {
+    const files = new Map([[".postmap.json", "old state"]]);
+    const error = Object.assign(new Error("File locked"), { code: "EPERM" });
+    mockedFs.writeFile.mockImplementation(async (file, content) => {
+      files.set(String(file), String(content));
+    });
+    mockedFs.rename.mockRejectedValueOnce(error);
+    mockedFs.unlink.mockImplementation(async (file) => {
+      files.delete(String(file));
+    });
+    await expect(saveState({})).rejects.toBe(error);
+    expect(files).toEqual(new Map([[".postmap.json", "old state"]]));
   });
 });

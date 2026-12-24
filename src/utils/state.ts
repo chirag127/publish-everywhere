@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import type { PostMap, PostState } from "../types.js";
 import { logger } from "./logger.js";
@@ -37,15 +38,26 @@ export async function loadState(): Promise<PostMap> {
         backupError,
       });
     }
-    return {};
+    throw error;
   }
 }
 
 export async function saveState(state: PostMap): Promise<void> {
+  const content = JSON.stringify(state, null, 2);
+  const temporaryFile = `${STATE_FILE}.${randomUUID()}.tmp`;
   try {
-    await fs.writeFile(STATE_FILE, JSON.stringify(state, null, 2));
+    await fs.writeFile(temporaryFile, content, { flag: "wx", mode: 0o600, flush: true });
+    await fs.rename(temporaryFile, STATE_FILE);
   } catch (error) {
+    try {
+      await fs.unlink(temporaryFile);
+    } catch (cleanupError) {
+      if (!(cleanupError instanceof Error && "code" in cleanupError && cleanupError.code === "ENOENT")) {
+        logger.error("Failed to remove temporary state file", { cleanupError });
+      }
+    }
     logger.error("Failed to save state", { error });
+    throw error;
   }
 }
 

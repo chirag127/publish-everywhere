@@ -171,6 +171,7 @@ async function main() {
 
     if (bloggerAdapter && !dryRun) {
       const currentState = getPostState(state, post.slug!, "blogger");
+      let bloggerStateChanged = false;
 
       if (!force && currentState) {
         // Check for updates
@@ -193,7 +194,7 @@ async function main() {
                 contentHash,
               );
               post.publishedUrl = result.url || currentState.url;
-              await saveState(state);
+              bloggerStateChanged = true;
             } else {
               logPublishFailure("blogger", post.slug!, result.error);
               if (!post.canonicalUrl) post.publishedUrl = currentState.url; // Fallback to existing URL
@@ -225,7 +226,7 @@ async function main() {
               bloggerResult.postId,
               contentHash,
             );
-            await saveState(state); // Save immediately after Blogger
+            bloggerStateChanged = true;
             logger.info(`✅ Blogger URL obtained: ${bloggerResult.url}`);
           } else {
             logPublishFailure("blogger", post.slug!, bloggerResult.error);
@@ -239,6 +240,10 @@ async function main() {
             `⚠️ Blogger publishing failed. Social media adapters will not have a link to share.`,
           );
         }
+      }
+      // A local checkpoint failure must stop the run, not become a platform failure.
+      if (bloggerStateChanged) {
+        await saveState(state);
       }
     }
 

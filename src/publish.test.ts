@@ -3,6 +3,7 @@ import type { Post, PostMap } from "./types.js";
 import { calculateHash } from "./utils/hash.js";
 import type * as stateModule from "./utils/state.js";
 
+const enabledPlatforms = new Set<string>();
 const publish = vi.fn();
 const update = vi.fn();
 const loadState = vi.fn();
@@ -58,7 +59,7 @@ for (const [name, exportName] of adapters) {
   vi.doMock(`./adapters/${name}.js`, () => ({
     [exportName]: class {
       name = name;
-      enabled = name === "devto";
+      enabled = enabledPlatforms.has(name);
       validate = vi.fn().mockResolvedValue(true);
       publish = publish;
       update = update;
@@ -85,7 +86,10 @@ const originalArgv = process.argv;
 beforeEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
+  enabledPlatforms.clear();
+  enabledPlatforms.add("devto");
   vi.stubEnv("ENABLE_DEVTO", "true");
+  vi.stubEnv("ENABLE_BLOGGER", "true");
   vi.stubEnv("SOURCE", "posts");
   publish.mockResolvedValue({
     platform: "devto",
@@ -115,6 +119,42 @@ async function runPublish(args: string[], state: PostMap): Promise<void> {
   await import("./publish.js");
   await promise;
 }
+
+describe("publish CLI state failures", () => {
+  it("stops before publishing when existing state cannot be loaded", async () => {
+    loadState.mockRejectedValueOnce(new SyntaxError("Corrupted synthetic state"));
+    await expect(runPublish([], {})).rejects.toThrow("Fatal error in main loop");
+    expect(publish).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+    expect(saveState).not.toHaveBeenCalled();
+    expect(process.exit).toHaveBeenCalledWith(1);
+  });
+
+  it("stops other publishing when the Blogger checkpoint cannot be saved", async () => {
+    enabledPlatforms.add("blogger");
+    saveState.mockRejectedValue(new Error("Synthetic disk full"));
+    await expect(runPublish([], {})).rejects.toThrow("Fatal error in main loop");
+    expect(publish).toHaveBeenCalledTimes(1);
+    expect(saveState).toHaveBeenCalledTimes(1);
+    expect(logger.info).not.toHaveBeenCalledWith("Publishing complete.");
+    expect(process.exit).toHaveBeenCalledWith(1);
+  });
+
+  it("stops other publishing when a Blogger update checkpoint cannot be saved", async () => {
+    enabledPlatforms.add("blogger");
+    saveState.mockRejectedValue(new Error("Synthetic file locked"));
+    const state: PostMap = {
+      "offline-post": {
+        blogger: { url: "https://example.invalid/old", postId: "old-id", contentHash: "old" },
+      },
+    };
+    await expect(runPublish([], state)).rejects.toThrow("Fatal error in main loop");
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(publish).not.toHaveBeenCalled();
+    expect(saveState).toHaveBeenCalledTimes(1);
+    expect(process.exit).toHaveBeenCalledWith(1);
+  });
+});
 
 describe("publish CLI dry-run", () => {
   it("does not publish or save a new post in dry-run", async () => {

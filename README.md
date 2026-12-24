@@ -104,7 +104,11 @@ pnpm lint            # biome check src
 pnpm format          # biome format --write src
 ```
 
-Only platforms whose credentials are present in `.env` are targeted; the rest are skipped. Re-running is safe — already-published posts are recorded in `.postmap.json` and are not re-posted.
+Only platforms whose credentials are present in `.env` or the process environment are targeted; the rest are skipped. `pnpm verify-env` lists configured, missing, and explicitly disabled platforms without displaying values or contacting providers. It checks presence, not whether credentials work, and exits nonzero if no platform is configured or the local file cannot be read.
+
+Already-published posts are recorded in `.postmap.json`. State saves replace the file only after the complete new state is written. Unreadable/corrupted state or failed saves stop publishing instead of silently treating the run as new. After such a failure, reconcile any remote posts with the local state before retrying; local checkpoints cannot roll back remote publishing.
+
+Keep credentials in the ignored `.env`, using `.env.example` as the template. Git ignore rules do not exclude files from filesystem/cloud backups or exported archives; configure those boundaries separately.
 
 ### Blog-network mode
 

@@ -8,3 +8,19 @@ Additional SEO meta tags */ -}} <meta name="author" content="{{
 <link rel="canonical" href="{{ .Permalink }}" />
 {{- end -}} {{- /* Favicon (placeholder - replace with actual favicon) */ -}}
 <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<script>
+(() => {
+  const root = document.documentElement;
+  root.classList.add('oriz-static');
+  const syncTheme = () => {
+    const theme = root.dataset.theme;
+    root.classList.toggle('dark', theme ? theme === 'dark' : document.body?.classList.contains('dark') === true);
+  };
+  new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  document.addEventListener('DOMContentLoaded', () => {
+    new MutationObserver(syncTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    syncTheme();
+  });
+  syncTheme();
+})();
+</script>
