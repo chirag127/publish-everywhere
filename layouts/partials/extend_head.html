@@ -12,10 +12,13 @@ Additional SEO meta tags */ -}} <meta name="author" content="{{
 (() => {
   const root = document.documentElement;
   root.classList.add('oriz-static');
+  const media = matchMedia('(prefers-color-scheme: dark)');
   const syncTheme = () => {
     const theme = root.dataset.theme;
-    root.classList.toggle('dark', theme ? theme === 'dark' : document.body?.classList.contains('dark') === true);
+    const dark = theme === 'dark' || (theme !== 'light' && (document.body?.classList.contains('dark') === true || media.matches));
+    root.classList.toggle('dark', dark);
   };
+  media.addEventListener('change', syncTheme);
   new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   document.addEventListener('DOMContentLoaded', () => {
     new MutationObserver(syncTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });

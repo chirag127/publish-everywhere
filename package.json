@@ -12,6 +12,7 @@
     "start": "tsx src/publish.ts",
     "seed": "tsx src/seed-content.ts",
     "deploy": "hugo --minify",
+    "sync:theme": "node assets/sync-oriz.mjs",
     "verify-env": "tsx src/verify-env.ts",
     "verify-links": "tsx src/verify-links.ts",
     "lint": "biome check src",
@@ -30,6 +31,7 @@
   "author": "Omni-Bot",
   "license": "MIT",
   "dependencies": {
+    "@chirag127/oriz-theme": "file:vendor/chirag127-oriz-theme-0.1.0.tgz",
     "@hubspot/api-client": "^13.4.0",
     "@notionhq/client": "^5.4.0",
     "@tryghost/admin-api": "^1.14.2",

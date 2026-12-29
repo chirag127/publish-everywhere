@@ -73,6 +73,7 @@ web_modules/
 
 # Output of 'npm pack'
 *.tgz
+!vendor/chirag127-oriz-theme-0.1.0.tgz
 
 # Yarn Integrity file
 .yarn-integrity
